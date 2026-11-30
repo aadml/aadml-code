@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in AADML Code does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Never paste tokens, secrets or private code. Security problems go to security@aadml.com.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to show it
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AADML Code version
+      description: In the Extensions view, or from AADML Code Run Doctor.
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: editor
+    attributes:
+      label: Editor and version
+      placeholder: "VS Code 1.106.0, Cursor 2.1, ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Run Doctor result
+      description: Run AADML Code Run Doctor and paste what it shows.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines (optional)
+      description: From AADML Code Show Logs. Read them first and remove anything you do not want to share.
+      render: text
