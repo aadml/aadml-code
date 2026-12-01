@@ -1,0 +1,77 @@
+name: Install check
+
+# Installs the aadml-code command line with the published one-line installers, exactly as a person does, on every
+# platform it supports, and checks it runs. No source code is here: it only downloads the public installers from
+# aadml.com and the published release files (each checked against its SHA-256 by the installer itself).
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS Apple silicon, os: macos-latest, shell: posix }
+          - { name: macOS Intel, os: macos-15-intel, shell: posix }
+          - { name: Linux x64, os: ubuntu-latest, shell: posix }
+          - { name: Linux ARM64, os: ubuntu-24.04-arm, shell: posix }
+          - { name: Windows x64, os: windows-latest, shell: windows }
+          - { name: Windows ARM64, os: windows-11-arm, shell: windows }
+    steps:
+      - name: Install with the one line (macOS, Linux)
+        if: matrix.shell == 'posix'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://aadml.com/install.sh | bash
+          echo "$HOME/.aadml/bin" >> "$GITHUB_PATH"
+
+      - name: Install with the one line (Windows)
+        if: matrix.shell == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          irm https://aadml.com/install.ps1 | iex
+          "$env:USERPROFILE\.aadml\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: It runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          aadml-code --version
+          aadml-code doctor || true
+          aadml-code update
+
+      - name: Uninstall
+        shell: bash
+        run: |
+          set -euo pipefail
+          aadml-code uninstall
+          if command -v aadml-code >/dev/null 2>&1 && aadml-code --version >/dev/null 2>&1; then
+            echo "::error::aadml-code still runs after uninstall"; exit 1
+          fi
+          echo "removed"
+
+  alpine:
+    name: Alpine Linux x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: alpine:3.20
+    steps:
+      - name: Install with the one line
+        run: |
+          set -eu
+          apk add --no-cache curl bash libstdc++ libgcc >/dev/null
+          curl -fsSL https://aadml.com/install.sh | sh
+          "$HOME/.aadml/bin/aadml-code" --version
+          "$HOME/.aadml/bin/aadml-code" update
+          "$HOME/.aadml/bin/aadml-code" uninstall
